@@ -4,10 +4,12 @@
 #   入力：lrs33.sqlite（Zenodo https://doi.org/10.5281/zenodo.24711556 の lrs33.7z を展開したもの）
 #   出力：data/raw/ 以下の FlatGeobuf 4 ファイル
 #
-#   使い方：bash tools/prepare_qjrb.sh /path/to/lrs33.sqlite
+#   使い方：bash tools/prepare_qjrb.sh /path/to/lrs33.sqlite /path/to/N03-xxxx_33.geojson
+#   （2つ目は国土数値情報「行政区域」岡山県分。市町村界 okayama_city.fgb の作成に使う）
 set -euo pipefail
 
 SRC="$1"
+ADMIN="$2"
 OUT=data/raw
 CRS=EPSG:6668          # JGD2011 緯度経度（元データは JGD2000 = EPSG:4612）
 mkdir -p "$OUT"
@@ -58,16 +60,7 @@ gdal vector pipeline \
   make-valid ! \
   write --overwrite "$OUT/okayama_river.fgb"
 
-# 4. 市町村（岡山県内のメッシュを市町村ごとに結合。流域外の沿岸部などは含まない近似）
-gdal vector pipeline \
-  read "$SRC" ! \
-  sql --dialect SQLite --output-layer city --sql "
-    SELECT city_code, city_name, COUNT(*) AS mesh_count, ST_Buffer(ST_Union(GEOMETRY), 0.000001, 1) AS geom
-    FROM lumesh WHERE city_code LIKE '33%'
-    GROUP BY city_code" ! \
-  set-geom-type --geometry-type MULTIPOLYGON ! \
-  reproject -d "$CRS" ! \
-  make-valid ! \
-  write --overwrite "$OUT/okayama_city.fgb"
+# 4. 市町村（国土数値情報「行政区域」）
+bash "$(dirname "$0")/prepare_city.sh" "$ADMIN" "$OUT/okayama_city.fgb"
 
 ls -l "$OUT"/*.fgb
