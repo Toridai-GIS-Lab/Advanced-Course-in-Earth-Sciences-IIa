@@ -50,11 +50,11 @@ bash exercise_cli.sh        # ファイルに書いた手順だけで、最初�
     - 倉敷市は標高タイル `dem_N34E133` の範囲に収まります
 
 !!! success "できたかどうかの目安"
-    - 標高ラスタ：`gdal raster info` の `Size is` が **784, 762**、座標参照系が EPSG:6673、`NoData Value=-9999`
-    - 土地利用：`gdal vector info` の `Feature Count` が **349**
+    - 標高ラスタ：座標参照系が EPSG:6673、`NoData Value=-9999`
+    - 土地利用：`gdal vector info` で地物数を確認し、QGIS でも市境に沿って切り取られたことを確かめる
 
-    ??? info "なぜ 349？（filter なら 252）"
-        倉敷市の土地利用を `filter --where "city_name = '倉敷市'"` で **選ぶ** と 252件ですが、倉敷市の形で `clip` で **切る** と 349件になります。
+    ??? info "filter と clip の違い"
+        倉敷市の土地利用を `filter --where "city_name = '倉敷市'"` で **選ぶ** のと、倉敷市の形で `clip` で **切る** のでは、地物数が異なります。
         切る場合は、隣の市町村の土地利用のうち、市境にほんの少しかかる部分も切り取られて入るためです。どちらが正しいかではなく、**問いに合うのはどちらか** で選びます。
 
 ## Part B：QGIS（GUI）で同じものを作る（20分）

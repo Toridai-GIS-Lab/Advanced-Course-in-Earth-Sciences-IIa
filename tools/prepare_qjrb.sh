@@ -60,20 +60,7 @@ gdal vector pipeline \
   make-valid ! \
   write --overwrite "$OUT/okayama_river.fgb"
 
-# 4. 市町村（国土数値情報「行政区域」の市町村界。岡山県分の N03-*_33_GML を展開した GeoJSON / Shapefile）
-#    政令指定都市（岡山市）は区を1つにまとめ、市町村コードは lumesh の city_code に合わせて 33100 とする
-gdal vector pipeline \
-  read "$ADMIN" ! \
-  sql --dialect SQLite --output-layer city --sql "
-    SELECT CASE WHEN N03_007 LIKE '331%' THEN '33100' ELSE N03_007 END AS city_code,
-           CASE WHEN N03_007 LIKE '331%' THEN N03_003 ELSE N03_004 END AS city_name,
-           ST_Union(GEOMETRY) AS geom
-    FROM \"$(basename "${ADMIN%.*}")\"
-    WHERE N03_007 IS NOT NULL AND N03_007 LIKE '33%'
-    GROUP BY 1" ! \
-  set-geom-type --geometry-type MULTIPOLYGON ! \
-  reproject -d "$CRS" ! \
-  make-valid ! \
-  write --overwrite "$OUT/okayama_city.fgb"
+# 4. 市町村（国土数値情報「行政区域」）
+bash "$(dirname "$0")/prepare_city.sh" "$ADMIN" "$OUT/okayama_city.fgb"
 
 ls -l "$OUT"/*.fgb

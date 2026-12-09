@@ -52,10 +52,10 @@ q python3 -c "from osgeo import gdal; gdal.UseExceptions(); gdal.Run('raster','r
 
 echo "すべて OK"
 echo "--- 資料に書いてある値との照合 ---"
-echo "倉敷市の標高（資料：784, 762）: $(gdal raster info data/work/dem_kurashiki.tif | grep 'Size is')"
-echo "倉敷市の土地利用 clip（資料：349）: $(gdal vector info data/work/landuse_kurashiki_clip.fgb | grep 'Feature Count')"
-echo "総社市の平均標高 zonal-stats（資料：約158m）: $(grep 総社市 data/output/elevation_by_city.csv)"
+echo "倉敷市の標高: $(gdal raster info data/work/dem_kurashiki.tif | grep 'Size is')"
+echo "倉敷市の土地利用 clip: $(gdal vector info data/work/landuse_kurashiki_clip.fgb | grep 'Feature Count')"
+echo "総社市の平均標高 zonal-stats: $(grep 総社市 data/output/elevation_by_city.csv)"
 gdal raster clip --quiet --overwrite --like data/work/city_6673.fgb --like-where "city_name = '総社市'" data/work/dem_6673.tif data/work/soja_check.tif
-echo "総社市の平均標高 clip+info（資料：約158m）: $(gdal raster info --stats --format json data/work/soja_check.tif | jq '.bands[0].mean')"
+echo "総社市の平均標高 clip+info: $(gdal raster info --stats --format json data/work/soja_check.tif | jq '.bands[0].mean')"
 echo "流域数（資料：898）: $(($(wc -l < data/output/elevation_by_basin.csv) - 1))"
 head -3 data/output/steep_ratio.csv
